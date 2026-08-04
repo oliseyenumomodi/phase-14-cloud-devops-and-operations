@@ -1,0 +1,11 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+backups
+outputs
+terraform
+runbooks
+docs

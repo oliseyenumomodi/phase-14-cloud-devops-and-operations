@@ -1,0 +1,25 @@
+# Production Deployment and Monitoring Platform Requirements
+
+- Linux host and service checklist;
+- request-path and network diagram;
+- public exposure limited to approved entry ports;
+- cloud cost and destroy plan;
+- non-root production Dockerfile;
+- immutable image version and digest;
+- Compose services, networks, volumes and health checks;
+- runtime secret boundary;
+- image scan, SBOM or equivalent supply-chain evidence;
+- CI tests and configuration validation;
+- minimum GitHub workflow permissions;
+- protected production environment;
+- OIDC deployment identity design;
+- migration and readiness gate;
+- rollback to previous stable digest;
+- Terraform plan review;
+- Prometheus scrape and alert rules;
+- Grafana provisioning and dashboard;
+- OpenTelemetry Collector configuration;
+- SLI and SLO register;
+- database backup and clean restore verification;
+- incident timeline and post-incident review;
+- README, architecture record and oral defence.

@@ -1,0 +1,8 @@
+Criterion,Weight
+"Linux, network, identity and cost architecture",15
+Container image and Compose runtime,20
+CI/CD security and release identity,20
+Infrastructure as code and change control,10
+Observability and SLOs,15
+"Backup, rollback and incident response",10
+Documentation and defence,10
