@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Run domain tests
+        run: |
+          PYTHONPATH=app python -m unittest discover -s app/tests -v
+
+      - name: Validate shell scripts
+        run: |
+          find scripts -type f -name '*.sh' -print0 | xargs -0 -n1 bash -n
+
+      - name: Validate JSON
+        run: |
+          python -m json.tool deploy/grafana/dashboards/platform.json >/dev/null
+
+      - name: Build application image
+        run: |
+          docker build             --build-arg APP_VERSION=ci-${{ github.run_number }}             --build-arg COMMIT_SHA=${{ github.sha }}             --tag phase14-platform:${{ github.sha }} .
+
+      - name: Run container health test
+        env:
+          POSTGRES_PASSWORD: ci-local-secret
+          GRAFANA_ADMIN_PASSWORD: ci-local-secret
+        run: |
+          docker compose up --detach --build database api
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8000/health; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs api
+          exit 1

@@ -1,0 +1,44 @@
+name: Protected Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: Immutable image digest approved for deployment
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate immutable image identity
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+        run: |
+          case "$IMAGE_DIGEST" in
+            sha256:*) ;;
+            *) echo "Expected sha256 image digest"; exit 2 ;;
+          esac
+
+      - name: Obtain short-lived cloud identity
+        run: |
+          echo "Replace this step with the approved cloud provider OIDC action."
+          echo "Do not store a long-lived cloud access key in repository secrets."
+
+      - name: Deploy approved digest
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+        run: |
+          ./scripts/deploy.sh "$IMAGE_DIGEST"

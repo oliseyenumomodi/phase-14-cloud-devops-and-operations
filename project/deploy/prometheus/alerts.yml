@@ -1,0 +1,39 @@
+groups:
+  - name: platform-service
+    rules:
+      - alert: PlatformApiDown
+        expr: up{job="platform-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          runbook: platform-api-down
+        annotations:
+          summary: Platform API is not being scraped
+          description: The API has been unavailable to Prometheus for more than two minutes.
+
+      - alert: PlatformHighErrorRate
+        expr: |
+          (
+            sum(rate(platform_http_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(platform_http_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+          runbook: platform-high-error-rate
+        annotations:
+          summary: Platform API error rate exceeds five percent
+
+      - alert: PlatformHighLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(platform_http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 1
+        for: 10m
+        labels:
+          severity: warning
+          runbook: platform-high-latency
+        annotations:
+          summary: Platform API p95 latency exceeds one second
